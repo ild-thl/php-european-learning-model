@@ -13,6 +13,7 @@ use IsyThl\EuropeanLearningModel\Exception\InvalidCredentialException;
  * @see https://europa.eu/europass/elm-browser/documentation/rdf/ap/edc/documentation/edc-generic-no-cv_en.html#organisation
  */
 class Organisation extends Entity {
+
     public function __construct(
         string $id,
         public readonly LocalizedString $legalName,
@@ -22,7 +23,7 @@ class Organisation extends Entity {
         public readonly ?array $identifier = null,
         /** @var list<LocalizedString>|null */
         public readonly ?array $altLabel = null,
-        public readonly ?LegalIdentifier $eidasLegalIdentifier = null,
+        public readonly ?LegalIdentifier $eidasIdentifier = null,
         public readonly ?Organisation $subOrganizationOf = null,
         public readonly ?LegalIdentifier $registration = null,
         public readonly ?MediaObject $logo = null,
@@ -77,8 +78,8 @@ class Organisation extends Entity {
                 $this->altLabel,
             );
         }
-        if ($this->eidasLegalIdentifier !== null) {
-            $data['eidasLegalIdentifier'] = $this->eidasLegalIdentifier->toArray();
+        if ($this->eidasIdentifier !== null) {
+            $data['eIDASIdentifier'] = $this->eidasIdentifier->toArray();
         }
         if ($this->subOrganizationOf !== null) {
             $data['subOrganizationOf'] = $this->subOrganizationOf->toArray();
@@ -149,15 +150,16 @@ class Organisation extends Entity {
 
     /** @param array<string, mixed> $data */
     public static function fromArray(array $data): self {
-        if (!isset($data['type']) || $data['type'] !== 'Organisation') {
+        if (! isset($data['type']) || $data['type'] !== 'Organisation') {
             throw new InvalidCredentialException('Data is not an Organisation.');
         }
-        if (!isset($data['legalName'])) {
+        if (! isset($data['legalName'])) {
             throw new InvalidCredentialException('Data is missing legalName.');
         }
-        if (!isset($data['location']) || !is_array($data['location']) || empty($data['location'])) {
+        if (! isset($data['location']) || ! is_array($data['location']) || empty($data['location'])) {
             throw new InvalidCredentialException('Data must have at least one location.');
         }
+        $eidasIdentifier = $data['eIDASIdentifier'] ?? null;
 
         return new self(
             $data['id'],
@@ -171,7 +173,7 @@ class Organisation extends Entity {
                 static fn (array $altLabel): LocalizedString => LocalizedString::fromArray($altLabel),
                 $data['altLabel']
             ) : null,
-            isset($data['eidasLegalIdentifier']) ? LegalIdentifier::fromArray($data['eidasLegalIdentifier']) : null,
+            isset($eidasIdentifier) ? LegalIdentifier::fromArray($eidasIdentifier) : null,
             isset($data['subOrganizationOf']) ? Organisation::fromArray($data['subOrganizationOf']) : null,
             isset($data['registration']) ? LegalIdentifier::fromArray($data['registration']) : null,
             isset($data['logo']) ? MediaObject::fromArray($data['logo']) : null,

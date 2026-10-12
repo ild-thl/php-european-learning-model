@@ -52,7 +52,7 @@ final class OrganisationTest extends TestCase {
                     'altLabel' => [[
                         'en' => ['RA'],
                     ]],
-                    'eidasLegalIdentifier' => [
+                    'eIDASIdentifier' => [
                         'id' => 'urn:epass:legalIdentifier:1',
                         'type' => 'LegalIdentifier',
                         'notation' => '0000',

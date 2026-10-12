@@ -2,6 +2,14 @@
 
 All notable package changes are recorded here.
 
+## [0.3.0] - 2026-10-12
+
+- Added optional standards validation to `EdcDocumentValidator` through
+  injected validator and profile-resource registry interfaces.
+- Corrected Organisation's eIDAS identifier property and JSON-LD term to
+  `eidasIdentifier` and `eIDASIdentifier`, respectively.
+- Expanded validation documentation and regression coverage.
+
 ## [0.2.0] - 2026-09-28
 
 - Added expanded ELM core models and entity-specific serialization tests.

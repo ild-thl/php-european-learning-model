@@ -34,7 +34,7 @@ final class Credential extends Entity {
         ?Concept $credentialProfile = null,
     ) {
         parent::__construct($id);
-        if ($issuer !== null && $issuer->eidasLegalIdentifier === null) {
+        if ($issuer !== null && $issuer->eidasIdentifier === null) {
             throw new InvalidCredentialException(
                 'A credential issuer requires an eIDAS legal identifier.',
             );

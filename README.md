@@ -110,15 +110,20 @@ EDC and LOQ validation are separate profile concerns:
 
 - `EdcProfile::GENERIC_NO_CV` and `EdcProfile::GENERIC_FULL` identify the
 	supported EDC profiles and their bundled RDF resources.
-- `EdcDocumentValidator` checks the EDC document root and selected profile.
+- `EdcDocumentValidator` checks the EDC document root and selected profile. It
+	can also invoke an injected `StandardsValidatorInterface` with the matching
+	bundled profile resource, and rejects non-conforming results.
 - `LoqProfileValidator` checks LOQ-specific identifiers, publisher metadata,
 	default language, learning outcomes, EQF, NQF, and ISCED-F requirements.
 - `LoqDocumentValidator` validates LOQ document aggregates before
 	serialization.
 
-The PHP validators are preflight checks. Standards-based RDF/JSON-LD/SHACL
-execution remains an injectable boundary; the package does not claim full
-SHACL conformance from the PHP checks alone.
+The built-in EDC checks are structural preflight checks. Full RDF/JSON-LD/SHACL
+execution requires both a `StandardsValidatorInterface` implementation and a
+`ProfileResourceRegistryInterface`; pass both to `EdcDocumentValidator` to
+enable it. `Credential::toJson()` performs structural checks only and does not
+claim full SHACL conformance. The package does not currently ship a concrete
+SHACL execution engine.
 
 Profile resources are bundled under `resources/profile/` and are loaded by
 explicit local resource boundaries. Constructors, validators, and serializers

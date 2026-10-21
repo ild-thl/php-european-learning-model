@@ -34,7 +34,7 @@ final class LearningActivity extends Claim {
         public readonly ?array $isPartOf = null,
         /** @var list<PeriodOfTime>|null */
         public readonly ?array $temporal = null,
-        /** @var list<Person|Organisation>|null */
+        /** @var list<Agent|Organisation>|null */
         public readonly ?array $directedBy = null,
         /** @var list<LearningAchievement>|null */
         public readonly ?array $influences = null,
@@ -116,7 +116,7 @@ final class LearningActivity extends Claim {
         }
         if ($this->directedBy !== null) {
             $data['directedBy'] = array_map(
-                static fn (Person|Organisation $directedBy): array => $directedBy->toArray(),
+                static fn (Agent|Organisation $directedBy): array => $directedBy->toArray(),
                 $this->directedBy,
             );
         }
@@ -190,8 +190,8 @@ final class LearningActivity extends Claim {
                 $data['temporal']
             ) : null,
             isset($data['directedBy']) ? array_map(
-                static fn (array $directedBy): Person|Organisation => (
-                    $directedBy['type'] === 'Person' ? Person::fromArray($directedBy) :
+                static fn (array $directedBy): Agent|Organisation => (
+                    ($directedBy['type'] ?? null) === 'Agent' ? Agent::fromArray($directedBy) :
                         Organisation::fromArray($directedBy)
                 ),
                 $data['directedBy']

@@ -162,8 +162,9 @@ final class LearningActivityTest extends TestCase {
                     ]],
                     'directedBy' => [
                         [
-                            'id' => 'urn:epass:person:1',
-                            'type' => 'Person',
+                            'id' => 'urn:epass:agent:1',
+                            'type' => 'Agent',
+                            'prefLabel' => ['en' => ['Instructor']],
                         ],
                         [
                             'id' => 'urn:epass:org:1',

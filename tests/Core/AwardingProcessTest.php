@@ -85,7 +85,12 @@ final class AwardingProcessTest extends TestCase {
                         [
                             'id' => 'urn:epass:person:1',
                             'type' => 'Person',
-                        ]
+                        ],
+                        [
+                            'id' => 'urn:epass:agent:1',
+                            'type' => 'Agent',
+                            'prefLabel' => ['en' => ['Awarding agent']],
+                        ],
                     ],
                     'order' => 1,
                 ]

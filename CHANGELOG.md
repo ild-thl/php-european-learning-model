@@ -2,6 +2,11 @@
 
 All notable package changes are recorded here.
 
+## [0.4.0] - 2026-10-21
+
+- Added the generic ELM Agent model and supported it in agent-valued properties.
+- Restricted LearningActivity directedBy values to Agent and Organisation.
+
 ## [0.3.0] - 2026-10-12
 
 - Added optional standards validation to `EdcDocumentValidator` through

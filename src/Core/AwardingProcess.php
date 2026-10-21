@@ -33,7 +33,7 @@ final class AwardingProcess extends Entity {
         // TODO: recogises: Awarding Process
         /** @var list<AwardingProcess>|null */
         public readonly ?array $recognises = null,
-        /** @var list<Organisation|Person>|null */
+        /** @var list<Agent|Organisation|Person>|null */
         public readonly ?array $awardingBody = null,
         public readonly ?int $order = null,
     ) {
@@ -81,7 +81,7 @@ final class AwardingProcess extends Entity {
         }
         if ($this->awardingBody !== null) {
             $data['awardingBody'] = array_map(
-                static fn (Organisation|Person $body): array => $body->toArray(),
+                static fn (Agent|Organisation|Person $body): array => $body->toArray(),
                 $this->awardingBody,
             );
         }
@@ -116,9 +116,11 @@ final class AwardingProcess extends Entity {
                 $data['recognises'],
             ) : null,
             isset($data['awardingBody']) ? array_map(
-                static fn (array $body): Organisation|Person =>
-                    $body['type'] === 'Organisation' ? Organisation::fromArray($body)
-                    : Person::fromArray($body),
+                static fn (array $body): Agent|Organisation|Person => match ($body['type'] ?? null) {
+                    'Agent' => Agent::fromArray($body),
+                    'Organisation' => Organisation::fromArray($body),
+                    default => Person::fromArray($body),
+                },
                 $data['awardingBody'],
             ) : null,
             isset($data['order']) ? $data['order'] : null,

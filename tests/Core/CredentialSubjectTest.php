@@ -6,6 +6,7 @@ namespace IsyThl\EuropeanLearningModel\Tests\Core;
 
 use IsyThl\EuropeanLearningModel\Edc\CredentialSubject;
 use IsyThl\EuropeanLearningModel\Exception\InvalidCredentialException;
+use IsyThl\EuropeanLearningModel\Tests\Support\CredentialFixtures;
 use IsyThl\EuropeanLearningModel\Tests\Support\SerializationAssertions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -146,13 +147,18 @@ final class CredentialSubjectTest extends TestCase {
                         'prefLabel' => ['en' => ['Italy']],
                         'notation' => 'country',
                     ]],
-                    // TODO: hasCredntial
+                    'hasCredential' => [CredentialFixtures::validCredential()],
                     'hasFamilyRelationship' => [[
                         'id' => 'http://data.europa.eu/snb/family-relationship/c_2eae4440',
                         'type' => 'Concept',
                     ]],
                     'order' => 1,
                     'modified' => '2024-06-01T12:00:00Z',
+                    'groupMemberOf' => [[
+                        'id' => 'urn:epass:group:credential-subject',
+                        'type' => 'Group',
+                        'prefLabel' => ['en' => ['Award recipients']],
+                    ]],
                     'hasClaim' => [[
                         'id' => 'urn:epass:learningAchievement:1',
                         'type' => 'LearningAchievement',

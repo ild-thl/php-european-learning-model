@@ -131,6 +131,15 @@ final class EdcTest extends TestCase {
         self::assertSame($issuer->toArray(), $this->createCredential($issuer)->toArray()['issuer']);
     }
 
+    public function test_credential_deserialization_requires_plural_credential_profiles(): void {
+        $document = $this->fixture();
+        $document['credentialProfile'] = $document['credentialProfiles'][0];
+        unset($document['credentialProfiles']);
+
+        $this->expectExceptionMessage('Credential is missing a credential profile.');
+        Credential::fromArray($document);
+    }
+
     /** @return array<string, mixed> */
     private function fixture(): array {
         $subject = new CredentialSubject(
@@ -153,7 +162,7 @@ final class EdcTest extends TestCase {
             'http://publications.europa.eu/resource/authority/language/ENG',
             new LocalizedString(['en' => 'English']),
             new ConceptScheme(ElmVocabularySchemes::LANGUAGE),
-            'ENG',
+            'language',
         );
 
         return (new Credential(
@@ -169,7 +178,7 @@ final class EdcTest extends TestCase {
             'http://publications.europa.eu/resource/authority/language/ENG',
             new LocalizedString(['en' => 'English']),
             new ConceptScheme(ElmVocabularySchemes::LANGUAGE),
-            'ENG',
+            'language',
         );
 
         return new Credential(

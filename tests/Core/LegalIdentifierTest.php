@@ -21,6 +21,9 @@ final class LegalIdentifierTest extends TestCase {
                     'id' => 'urn:epass:legalIdentifier:3',
                     'type' => 'LegalIdentifier',
                     'notation' => '0000',
+                    'schemeAgency' => [
+                        'en' => ['National Registry'],
+                    ],
                     'spatial' => [
                         'id' => 'http://publications.europa.eu/resource/authority/country/IRL',
                         'type' => 'Concept',

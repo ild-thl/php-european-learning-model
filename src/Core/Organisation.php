@@ -37,16 +37,18 @@ class Organisation extends Entity {
         public readonly ?array $hasSubOrganization = null,
         /** @var list<LegalIdentifier>|null */
         public readonly ?array $taxIdentifier = null,
-        // TODO: groupMemberOf Group
         /** @var list<ContactPoint>|null */
         public readonly ?array $contactPoint = null,
-        // TODO: hasMember Person
         /** @var list<LegalIdentifier>|null */
         public readonly ?array $vatIdentifier = null,
         /** @var list<Accreditation>|null */
         public readonly ?array $accreditation = null,
         public readonly ?int $order = null,
         public readonly ?DateTimeImmutable $modified = null,
+        /** @var list<Group>|null */
+        public readonly ?array $groupMemberOf = null,
+        /** @var list<Person>|null */
+        public readonly ?array $hasMember = null,
     ) {
         parent::__construct($id);
 
@@ -144,6 +146,18 @@ class Organisation extends Entity {
         if ($this->modified !== null) {
             $data['modified'] = DateTimeFormatter::format($this->modified);
         }
+        if ($this->groupMemberOf !== null) {
+            $data['groupMemberOf'] = array_map(
+                static fn (Group $group): array => $group->toArray(),
+                $this->groupMemberOf,
+            );
+        }
+        if ($this->hasMember !== null) {
+            $data['hasMember'] = array_map(
+                static fn (Person $person): array => $person->toArray(),
+                $this->hasMember,
+            );
+        }
 
         return $data;
     }
@@ -211,6 +225,14 @@ class Organisation extends Entity {
             ) : null,
             isset($data['order']) ? $data['order'] : null,
             isset($data['modified']) ? new DateTimeImmutable($data['modified']) : null,
+            isset($data['groupMemberOf']) ? array_map(
+                static fn (array $group): Group => Group::fromArray($group),
+                $data['groupMemberOf'],
+            ) : null,
+            isset($data['hasMember']) ? array_map(
+                static fn (array $person): Person => Person::fromArray($person),
+                $data['hasMember'],
+            ) : null,
         );
     }
 }

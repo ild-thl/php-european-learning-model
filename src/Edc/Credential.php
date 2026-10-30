@@ -117,6 +117,11 @@ final class Credential extends Entity {
 
     /** @param array<string, mixed> $data */
     public static function fromArray(array $data): self {
+        $credentialProfile = $data['credentialProfiles'][0] ?? null;
+        if (!is_array($credentialProfile)) {
+            throw new InvalidCredentialException('Credential is missing a credential profile.');
+        }
+
         return new self(
             $data['id'],
             CredentialSubject::fromArray($data['credentialSubject']),
@@ -127,7 +132,7 @@ final class Credential extends Entity {
             isset($data['issued']) ? new DateTimeImmutable($data['issued']) : null,
             isset($data['validUntil']) ? new DateTimeImmutable($data['validUntil']) : null,
             isset($data['issuer']) ? Organisation::fromArray($data['issuer']) : null,
-            Concept::fromArray($data['credentialProfile']),
+            Concept::fromArray($credentialProfile),
         );
     }
 }

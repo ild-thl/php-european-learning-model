@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace IsyThl\EuropeanLearningModel\Core;
 
 use DateTimeImmutable;
-use IsyThl\EuropeanLearningModel\Core\Person;
-use IsyThl\EuropeanLearningModel\Core\Organisation;
+use IsyThl\EuropeanLearningModel\Edc\Claim;
 use IsyThl\EuropeanLearningModel\Edc\LearningAssessment;
-use IsyThl\EuropeanLearningModel\Core\DateTimeFormatter;
 use IsyThl\EuropeanLearningModel\Exception\InvalidCredentialException;
 
 /**
@@ -26,16 +24,17 @@ final class AwardingProcess extends Entity {
         public readonly ?Location $location = null,
         /** @var list<Note>|null */
         public readonly ?array $additionalNote = null,
-        // TODO: awards: Claim Node
         /** @var list<LearningAssessment>|null */
         public readonly ?array $used = null,
-        // TODO: hasAgreement: RecognitionAgreement
-        // TODO: recogises: Awarding Process
         /** @var list<AwardingProcess>|null */
         public readonly ?array $recognises = null,
         /** @var list<Agent|Organisation|Person>|null */
         public readonly ?array $awardingBody = null,
         public readonly ?int $order = null,
+        /** @var list<Claim>|null */
+        public readonly ?array $awards = null,
+        /** @var list<RecognitionAgreement>|null */
+        public readonly ?array $hasAgreement = null,
     ) {
         parent::__construct($id);
         if ($id === '') {
@@ -45,6 +44,17 @@ final class AwardingProcess extends Entity {
 
     /** @return array<string, mixed> */
     public function toArray(): array {
+        $this->beginSerialization();
+
+        try {
+            return $this->serialize();
+        } finally {
+            $this->endSerialization();
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private function serialize(): array {
         $data = [
             'id' => $this->id,
             'type' => 'AwardingProcess',
@@ -67,6 +77,12 @@ final class AwardingProcess extends Entity {
                 $this->additionalNote,
             );
         }
+        if ($this->awards !== null) {
+            $data['awards'] = array_map(
+                static fn (Claim $claim): array => $claim->toArray(),
+                $this->awards,
+            );
+        }
         if ($this->used !== null) {
             $data['used'] = array_map(
                 static fn (LearningAssessment $assessment): array => $assessment->toArray(),
@@ -79,6 +95,12 @@ final class AwardingProcess extends Entity {
                 $this->recognises,
             );
         }
+        if ($this->hasAgreement !== null) {
+            $data['hasAgreement'] = array_map(
+                static fn (RecognitionAgreement $agreement): array => $agreement->toArray(),
+                $this->hasAgreement,
+            );
+        }
         if ($this->awardingBody !== null) {
             $data['awardingBody'] = array_map(
                 static fn (Agent|Organisation|Person $body): array => $body->toArray(),
@@ -88,12 +110,13 @@ final class AwardingProcess extends Entity {
         if ($this->order !== null) {
             $data['order'] = $this->order;
         }
+
         return $data;
     }
 
     /** @param array<string, mixed> $data */
     public static function fromArray(array $data): self {
-        if (!isset($data['type']) || $data['type'] !== 'AwardingProcess') {
+        if (! isset($data['type']) || $data['type'] !== 'AwardingProcess') {
             throw new InvalidCredentialException('Data is not an AwardingProcess.');
         }
 
@@ -124,6 +147,14 @@ final class AwardingProcess extends Entity {
                 $data['awardingBody'],
             ) : null,
             isset($data['order']) ? $data['order'] : null,
+            isset($data['awards']) ? array_map(
+                static fn (array $claim): Claim => Claim::fromArray($claim),
+                $data['awards'],
+            ) : null,
+            isset($data['hasAgreement']) ? array_map(
+                static fn (array $agreement): RecognitionAgreement => RecognitionAgreement::fromArray($agreement),
+                $data['hasAgreement'],
+            ) : null,
         );
     }
 }

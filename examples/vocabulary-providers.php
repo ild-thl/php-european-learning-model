@@ -29,7 +29,7 @@ $jsonLdFetcher = new class ($schemeId, $languageId) implements VocabularyResourc
                     '@type' => 'Concept',
                     'inScheme' => ['@id' => $this->schemeId],
                     'prefLabel' => ['en' => ['English']],
-                    'notation' => 'ENG',
+                    'notation' => 'language',
                 ],
             ],
         ], JSON_THROW_ON_ERROR);

@@ -118,6 +118,25 @@ final class LearningAchievementSpecificationTest extends TestCase {
                     'awardingOpportunity' => [[
                         'id' => 'urn:epass:awardingOpportunity:1',
                         'type' => 'AwardingOpportunity',
+                        'awardingBody' => [
+                            ['id' => 'urn:epass:agent:1', 'type' => 'Agent'],
+                            ['id' => 'urn:epass:person:instructor', 'type' => 'Person', 'fullName' => ['en' => ['Instructor']]],
+                            [
+                                'id' => 'urn:epass:organisation:1',
+                                'type' => 'Organisation',
+                                'legalName' => ['en' => ['Provider']],
+                                'location' => [[
+                                    'id' => 'urn:epass:location:provider',
+                                    'type' => 'Location',
+                                    'address' => [[
+                                        'id' => 'urn:epass:address:provider',
+                                        'type' => 'Address',
+                                        'countryCode' => ['id' => 'http://publications.europa.eu/resource/authority/country/DEU', 'type' => 'Concept'],
+                                    ]],
+                                ]],
+                            ],
+                        ],
+                        'order' => 1,
                     ]],
                     'educationSubject' => [[
                         'id' => 'http://data.europa.eu/snb/isced-f/068',
@@ -202,6 +221,19 @@ final class LearningAchievementSpecificationTest extends TestCase {
                 [
                     'id' => 'urn:epass:learningAchievementSpecification:1',
                     'type' => 'LearningAchievementSpecification',
+                ],
+                InvalidCredentialException::class,
+            ],
+            'unsupported awarding body type' => [
+                [
+                    'id' => 'urn:epass:learningAchievementSpecification:1',
+                    'type' => 'LearningAchievementSpecification',
+                    'title' => ['en' => ['Training']],
+                    'awardingOpportunity' => [[
+                        'id' => 'urn:epass:awardingOpportunity:1',
+                        'type' => 'AwardingOpportunity',
+                        'awardingBody' => [['id' => 'urn:epass:body:1', 'type' => 'Unknown']],
+                    ]],
                 ],
                 InvalidCredentialException::class,
             ],

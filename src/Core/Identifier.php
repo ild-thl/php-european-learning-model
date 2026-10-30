@@ -13,7 +13,7 @@ class Identifier extends Entity {
         string $id,
         public readonly string $notation,
         public readonly ?string $schemeName = null,
-        public readonly ?string $schemeAgency = null,
+        public readonly ?LocalizedString $schemeAgency = null,
         public readonly ?string $creator = null,
         public readonly ?string $schemeVersion = null,
         public readonly ?string $schemeId = null,
@@ -36,7 +36,7 @@ class Identifier extends Entity {
             'notation' => $this->notation,
         ];
         if ($this->schemeAgency !== null) {
-            $data['schemeAgency'] = $this->schemeAgency;
+            $data['schemeAgency'] = $this->schemeAgency->toArray();
         }
         if ($this->schemeName !== null) {
             $data['schemeName'] = $this->schemeName;
@@ -79,7 +79,7 @@ class Identifier extends Entity {
             $data['id'],
             $data['notation'],
             $data['schemeName'] ?? null,
-            $data['schemeAgency'] ?? null,
+            isset($data['schemeAgency']) ? LocalizedString::fromArray($data['schemeAgency']) : null,
             $data['creator'] ?? null,
             $data['schemeVersion'] ?? null,
             $data['schemeId'] ?? null,

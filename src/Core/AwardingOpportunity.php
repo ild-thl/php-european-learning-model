@@ -9,14 +9,14 @@ use IsyThl\EuropeanLearningModel\Exception\InvalidCredentialException;
 final class AwardingOpportunity extends Entity {
     /**
      * @param  list<Identifier>  $identifiers
-     * @param  list<Organisation>  $awardingBody
+    * @param  list<Agent|Organisation|Person>|null  $awardingBody
      */
     public function __construct(
         string $id,
         /** @var list<Identifier|LegalIdentifier>|null */
         public readonly ?array $identifiers = null,
         public readonly ?LearningAchievementSpecification $learningAchievementSpecification = null,
-        /** @var list<Organisation>|null */
+        /** @var list<Agent|Organisation|Person>|null */
         public readonly ?array $awardingBody = null,
         public readonly ?PeriodOfTime $temporal = null,
         public readonly ?Location $location = null,
@@ -39,7 +39,7 @@ final class AwardingOpportunity extends Entity {
         }
         if ($this->awardingBody !== null) {
             $data['awardingBody'] = array_map(
-                static fn (Organisation $body): array => $body->toArray(),
+                static fn (Agent|Organisation|Person $body): array => $body->toArray(),
                 $this->awardingBody,
             );
         }
@@ -51,6 +51,9 @@ final class AwardingOpportunity extends Entity {
         }
         if ($this->location !== null) {
             $data['location'] = $this->location->toArray();
+        }
+        if ($this->order !== null) {
+            $data['order'] = $this->order;
         }
 
         return $data;
@@ -70,7 +73,12 @@ final class AwardingOpportunity extends Entity {
             ) : null,
             isset($data['learningAchievementSpecification']) ? LearningAchievementSpecification::fromArray($data['learningAchievementSpecification']) : null,
             isset($data['awardingBody']) ? array_map(
-                static fn (array $body): Organisation => Organisation::fromArray($body),
+                static fn (array $body): Agent|Organisation|Person => match ($body['type'] ?? null) {
+                    'Agent' => Agent::fromArray($body),
+                    'Organisation' => Organisation::fromArray($body),
+                    'Person' => Person::fromArray($body),
+                    default => throw new InvalidCredentialException('An awarding body must be an Agent, Organisation, or Person.'),
+                },
                 $data['awardingBody'],
             ) : null,
             isset($data['temporal']) ? PeriodOfTime::fromArray($data['temporal']) : null,

@@ -21,6 +21,8 @@ final class ElmVocabularySchemes {
 
     public const LEARNING_ACTIVITY = 'http://data.europa.eu/snb/learning-activity/25831c2';
 
+    public const LEARNING_ASSESSMENT = 'http://data.europa.eu/snb/learning-assessment/25831c2';
+
     public const ASSESSMENT = 'http://data.europa.eu/snb/assessment/25831c2';
 
     public const ISCED_F = 'http://data.europa.eu/snb/isced-f/25831c2';
@@ -47,6 +49,8 @@ final class ElmVocabularySchemes {
 
     public const LEARNING_OPPORTUNITY = 'http://data.europa.eu/snb/learning-opportunity/25831c2';
 
+    public const RECOGNITION_AGREEMENT = 'http://data.europa.eu/snb/recognition-agreement/658qf5q';
+
     public const SKILL_REUSE_LEVEL = 'http://data.europa.eu/snb/skill-reuse-level/25831c2';
 
     public const SUPERVISION_VERIFICATION = 'http://data.europa.eu/snb/supervision-verification/25831c2';
@@ -71,6 +75,7 @@ final class ElmVocabularySchemes {
             'QDR' => self::QDR,
             'LEARNING_SETTING' => self::LEARNING_SETTING,
             'LEARNING_ACTIVITY' => self::LEARNING_ACTIVITY,
+            'LEARNING_ASSESSMENT' => self::LEARNING_ASSESSMENT,
             'ASSESSMENT' => self::ASSESSMENT,
             'ISCED_F' => self::ISCED_F,
             'ENTITLEMENT' => self::ENTITLEMENT,
@@ -84,6 +89,7 @@ final class ElmVocabularySchemes {
             'CONTENT_TYPE' => self::CONTENT_TYPE,
             'EDUCATION_CREDIT' => self::EDUCATION_CREDIT,
             'LEARNING_OPPORTUNITY' => self::LEARNING_OPPORTUNITY,
+            'RECOGNITION_AGREEMENT' => self::RECOGNITION_AGREEMENT,
             'SKILL_REUSE_LEVEL' => self::SKILL_REUSE_LEVEL,
             'SUPERVISION_VERIFICATION' => self::SUPERVISION_VERIFICATION,
             'TARGET_GROUP' => self::TARGET_GROUP,
@@ -119,6 +125,7 @@ final class ElmVocabularySchemes {
             'QDR' => 'search-backed',
             'LEARNING_SETTING' => 'model-enforced',
             'LEARNING_ACTIVITY' => 'model-enforced',
+            'LEARNING_ASSESSMENT' => 'model-enforced',
             'ASSESSMENT' => 'model-enforced',
             'ISCED_F' => 'search-backed',
             'ENTITLEMENT' => 'model-enforced',
@@ -132,6 +139,7 @@ final class ElmVocabularySchemes {
             'CONTENT_TYPE' => 'search-backed',
             'EDUCATION_CREDIT' => 'model-enforced',
             'LEARNING_OPPORTUNITY' => 'model-enforced',
+            'RECOGNITION_AGREEMENT' => 'model-enforced',
             'SKILL_REUSE_LEVEL' => 'model-enforced',
             'SUPERVISION_VERIFICATION' => 'model-enforced',
             'TARGET_GROUP' => 'model-enforced',

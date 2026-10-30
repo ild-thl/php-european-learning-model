@@ -187,6 +187,16 @@ final class OrganisationTest extends TestCase {
                     ]],
                     'order' => 1,
                     'modified' => '2024-06-01T12:00:00Z',
+                    'groupMemberOf' => [[
+                        'id' => 'urn:epass:group:organisation',
+                        'type' => 'Group',
+                        'prefLabel' => ['en' => ['Provider network']],
+                    ]],
+                    'hasMember' => [[
+                        'id' => 'urn:epass:person:organisation-member',
+                        'type' => 'Person',
+                        'fullName' => ['en' => ['Grace Hopper']],
+                    ]],
                 ],
             ],
             'minimal' => [

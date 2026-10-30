@@ -13,8 +13,11 @@ use IsyThl\EuropeanLearningModel\Core\InMemoryVocabularyCache;
 use IsyThl\EuropeanLearningModel\Core\InMemoryVocabularyProvider;
 use IsyThl\EuropeanLearningModel\Core\JsonLdVocabularyProvider;
 use IsyThl\EuropeanLearningModel\Core\LocalizedString;
+use IsyThl\EuropeanLearningModel\Core\LearningAssessmentSpecification;
 use IsyThl\EuropeanLearningModel\Core\RdfVocabularyProvider;
 use IsyThl\EuropeanLearningModel\Core\ElmVocabularySchemes;
+use IsyThl\EuropeanLearningModel\Core\EuropassVocabularyResourceFetcher;
+use IsyThl\EuropeanLearningModel\Core\EuropassVocabularyProvider;
 use IsyThl\EuropeanLearningModel\Core\VocabularyResourceFetcher;
 use IsyThl\EuropeanLearningModel\Vocabulary\JsonVocabularySearchProvider;
 use IsyThl\EuropeanLearningModel\Vocabulary\EscoVocabularySearchProvider;
@@ -22,8 +25,123 @@ use IsyThl\EuropeanLearningModel\Vocabulary\VocabularySearchResourceFetcher;
 use IsyThl\EuropeanLearningModel\Core\VocabularyScheme;
 use IsyThl\EuropeanLearningModel\Core\VocabularyProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamInterface;
 
 final class VocabularyTest extends TestCase {
+
+    public function testEuropassProviderLoadsSchemesOnRepeatedCalls(): void {
+        $schemeId = ElmVocabularySchemes::LEARNING_ASSESSMENT;
+        $document = '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:skos="http://www.w3.org/2004/02/skos/core#"><skos:Concept rdf:about="' . $schemeId . '/online"><skos:inScheme rdf:resource="' . $schemeId . '"/><skos:prefLabel xml:lang="en">Online</skos:prefLabel></skos:Concept></rdf:RDF>';
+        $request = $this->createMock(RequestInterface::class);
+        $request->method('withHeader')->willReturnSelf();
+        $factory = $this->createMock(RequestFactoryInterface::class);
+        $factory->method('createRequest')->willReturn($request);
+        $client = $this->createMock(ClientInterface::class);
+        $client->expects(self::exactly(2))->method('sendRequest')->willReturnCallback(function () use ($document) {
+            $body = $this->createMock(StreamInterface::class);
+            $body->method('getSize')->willReturn(strlen($document));
+            $body->method('eof')->willReturnOnConsecutiveCalls(false, true);
+            $body->method('read')->willReturn($document);
+            $response = $this->createMock(ResponseInterface::class);
+            $response->method('getStatusCode')->willReturn(200);
+            $response->method('getBody')->willReturn($body);
+
+            return $response;
+        });
+        $provider = new EuropassVocabularyProvider($client, $factory);
+
+        self::assertSame('Online', $provider->getScheme($schemeId)?->getConcepts()[0]->prefLabel->value('en'));
+        self::assertSame('Online', $provider->getScheme($schemeId)?->getConcepts()[0]->prefLabel->value('en'));
+    }
+
+    public function testEuropassFetcherUsesFixedAuthorityAndBoundedResponse(): void {
+        $request = $this->createMock(RequestInterface::class);
+        $request->expects(self::once())->method('withHeader')->with('Accept', 'application/rdf+xml')->willReturnSelf();
+        $factory = $this->createMock(RequestFactoryInterface::class);
+        $factory->expects(self::once())->method('createRequest')
+            ->with('GET', 'https://publications.europa.eu/resource/authority/snb/learning-assessment/25831c2')->willReturn($request);
+        $body = $this->createMock(StreamInterface::class);
+        $body->method('getSize')->willReturn(null);
+        $body->method('eof')->willReturnOnConsecutiveCalls(false, true);
+        $body->method('read')->willReturn('<rdf/>');
+        $response = $this->createMock(ResponseInterface::class);
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getBody')->willReturn($body);
+        $client = $this->createMock(ClientInterface::class);
+        $client->method('sendRequest')->with($request)->willReturn($response);
+
+        self::assertSame('<rdf/>', (new EuropassVocabularyResourceFetcher($client, $factory))->fetch(ElmVocabularySchemes::LEARNING_ASSESSMENT));
+    }
+
+    public function testEuropassFetcherRejectsUntrustedResourcesWithoutSendingRequests(): void {
+        $client = $this->createMock(ClientInterface::class);
+        $client->expects(self::never())->method('sendRequest');
+        $factory = $this->createMock(RequestFactoryInterface::class);
+        $this->expectException(\InvalidArgumentException::class);
+
+        (new EuropassVocabularyResourceFetcher($client, $factory))->fetch('http://169.254.169.254/metadata');
+    }
+
+    public function testEuropassFetcherRejectsOversizedResponse(): void {
+        $request = $this->createMock(RequestInterface::class);
+        $request->method('withHeader')->willReturnSelf();
+        $factory = $this->createMock(RequestFactoryInterface::class);
+        $factory->method('createRequest')->willReturn($request);
+        $body = $this->createMock(StreamInterface::class);
+        $body->method('getSize')->willReturn(null);
+        $body->method('eof')->willReturn(false);
+        $body->method('read')->willReturn('123456');
+        $response = $this->createMock(ResponseInterface::class);
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getBody')->willReturn($body);
+        $client = $this->createMock(ClientInterface::class);
+        $client->method('sendRequest')->willReturn($response);
+        $this->expectException(\RuntimeException::class);
+
+        (new EuropassVocabularyResourceFetcher($client, $factory, 5))->fetch(ElmVocabularySchemes::LEARNING_ASSESSMENT);
+    }
+
+    public function testEuropassFetcherRejectsRedirectAndClosesResponse(): void {
+        $request = $this->createMock(RequestInterface::class);
+        $request->method('withHeader')->willReturnSelf();
+        $factory = $this->createMock(RequestFactoryInterface::class);
+        $factory->method('createRequest')->willReturn($request);
+        $body = $this->createMock(StreamInterface::class);
+        $body->expects(self::once())->method('close');
+        $response = $this->createMock(ResponseInterface::class);
+        $response->method('getStatusCode')->willReturn(302);
+        $response->method('getBody')->willReturn($body);
+        $client = $this->createMock(ClientInterface::class);
+        $client->method('sendRequest')->willReturn($response);
+        $this->expectException(\RuntimeException::class);
+
+        (new EuropassVocabularyResourceFetcher($client, $factory))->fetch(ElmVocabularySchemes::LEARNING_ASSESSMENT);
+    }
+
+    public function testEuropassProviderRejectsUntrustedEnrichmentResource(): void {
+        $schemeId = ElmVocabularySchemes::LEARNING_ASSESSMENT;
+        $document = '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:skos="http://www.w3.org/2004/02/skos/core#"><rdf:Description rdf:about="http://169.254.169.254/metadata"><skos:inScheme rdf:resource="' . $schemeId . '"/></rdf:Description></rdf:RDF>';
+        $request = $this->createMock(RequestInterface::class);
+        $request->method('withHeader')->willReturnSelf();
+        $factory = $this->createMock(RequestFactoryInterface::class);
+        $factory->method('createRequest')->willReturn($request);
+        $body = $this->createMock(StreamInterface::class);
+        $body->method('getSize')->willReturn(strlen($document));
+        $body->method('eof')->willReturnOnConsecutiveCalls(false, true);
+        $body->method('read')->willReturn($document);
+        $response = $this->createMock(ResponseInterface::class);
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getBody')->willReturn($body);
+        $client = $this->createMock(ClientInterface::class);
+        $client->expects(self::once())->method('sendRequest')->willReturn($response);
+        $this->expectException(InvalidCredentialException::class);
+
+        (new EuropassVocabularyProvider($client, $factory))->getScheme($schemeId);
+    }
 
     public function testOfflineProviderEnumeratesAndLooksUpAllowedConcepts(): void {
         $scheme = new ConceptScheme('http://example.test/scheme');
@@ -56,19 +174,20 @@ final class VocabularyTest extends TestCase {
             'http://example.test/activity/workshop',
             new LocalizedString(['en' => 'Workshop', 'de' => 'Workshop']),
             $scheme,
-            'workshop',
         );
         $lecture = new Concept(
             'http://example.test/activity/lecture',
             new LocalizedString(['en' => 'Lecture', 'de' => 'Vorlesung']),
             $scheme,
-            'lecture',
+            'LECTURE',
         );
         $snapshot = new VocabularyScheme($scheme->id, $scheme, [$workshop, $lecture]);
 
         self::assertSame([$workshop, $lecture], $snapshot->getConcepts());
         self::assertSame($workshop, $snapshot->byId($workshop->id));
-        self::assertSame($lecture, $snapshot->byNotation('lecture'));
+        self::assertSame($lecture, $snapshot->byNotation('LECTURE'));
+        self::assertNull($snapshot->byNotation('lecture'));
+        self::assertNull($snapshot->byNotation('workshop'));
         self::assertSame([$lecture], $snapshot->search('vor', 'de'));
         self::assertSame('Workshop', $workshop->prefLabel->value('fr', ['en']));
     }
@@ -81,7 +200,7 @@ final class VocabularyTest extends TestCase {
                 'http://example.test/activity/' . strtolower($label),
                 new LocalizedString(['en' => $label]),
                 $scheme,
-                strtolower($label),
+                strtoupper($label),
             );
         }
         $provider = new InMemoryVocabularyProvider([new VocabularyScheme($scheme->id, $scheme, $concepts)]);
@@ -93,7 +212,8 @@ final class VocabularyTest extends TestCase {
         self::assertTrue($firstPage->hasMore());
         self::assertSame([$concepts[2]], $secondPage->concepts);
         self::assertFalse($secondPage->hasMore());
-        self::assertSame($concepts[2], $provider->getConceptByNotation('seminar', $scheme->id));
+        self::assertSame($concepts[2], $provider->getConceptByNotation('SEMINAR', $scheme->id));
+        self::assertNull($provider->getConceptByNotation('seminar', $scheme->id));
     }
 
     public function testVocabularyPageRejectsEmptyCursor(): void {
@@ -274,6 +394,27 @@ final class VocabularyTest extends TestCase {
         self::assertNotContains('ACCREDITATION', array_keys($schemes));
         self::assertContains('model-enforced', $ownership);
         self::assertContains('search-backed', $ownership);
+        self::assertSame('model-enforced', $ownership['LEARNING_ASSESSMENT']);
+        self::assertSame(
+            'http://data.europa.eu/snb/recognition-agreement/658qf5q',
+            ElmVocabularySchemes::RECOGNITION_AGREEMENT,
+        );
+    }
+
+    public function testAssessmentSpecificationEnforcesItsVocabularySchemes(): void {
+        $type = new Concept('urn:test:type', new LocalizedString(['en' => 'Exam']), new ConceptScheme(ElmVocabularySchemes::ASSESSMENT));
+        $mode = new Concept('urn:test:mode', new LocalizedString(['en' => 'Online']), new ConceptScheme(ElmVocabularySchemes::LEARNING_ASSESSMENT));
+        $specification = new LearningAssessmentSpecification('urn:test:specification', new LocalizedString(['en' => 'Assessment']), dcType: $type, mode: [$mode]);
+        self::assertSame($specification->toArray(), LearningAssessmentSpecification::fromArray($specification->toArray())->toArray());
+
+        foreach (['dcType' => [$mode, null], 'mode' => [$type, [$type]]] as $field => [$wrongType, $wrongModes]) {
+            try {
+                new LearningAssessmentSpecification('urn:test:invalid', new LocalizedString(['en' => 'Assessment']), dcType: $field === 'dcType' ? $wrongType : null, mode: $wrongModes);
+                self::fail('Wrong vocabulary accepted for ' . $field);
+            } catch (InvalidCredentialException $exception) {
+                self::assertStringContainsString($field, $exception->getMessage());
+            }
+        }
     }
 
     public function testRdfProviderParsesEveryRegisteredSchemeWithTheSameContract(): void {

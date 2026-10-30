@@ -21,7 +21,10 @@ class Agent extends Entity {
         public readonly ?array $contactPoint = null,
         /** @var list<Note>|null */
         public readonly ?array $additionalNote = null,
+        public readonly ?int $order = null,
         public readonly ?DateTimeImmutable $modified = null,
+        /** @var list<Group>|null */
+        public readonly ?array $groupMemberOf = null,
     ) {
         parent::__construct($id);
     }
@@ -65,8 +68,17 @@ class Agent extends Entity {
                 $this->additionalNote,
             );
         }
+        if ($this->order !== null) {
+            $data['order'] = $this->order;
+        }
         if ($this->modified !== null) {
             $data['modified'] = DateTimeFormatter::format($this->modified);
+        }
+        if ($this->groupMemberOf !== null) {
+            $data['groupMemberOf'] = array_map(
+                static fn (Group $group): array => $group->toArray(),
+                $this->groupMemberOf,
+            );
         }
 
         return $data;
@@ -104,7 +116,12 @@ class Agent extends Entity {
                 static fn (array $note): Note => Note::fromArray($note),
                 $data['additionalNote'],
             ) : null,
+            isset($data['order']) ? (int) $data['order'] : null,
             isset($data['modified']) ? new DateTimeImmutable($data['modified']) : null,
+            isset($data['groupMemberOf']) ? array_map(
+                static fn (array $group): Group => Group::fromArray($group),
+                $data['groupMemberOf'],
+            ) : null,
         );
     }
 }

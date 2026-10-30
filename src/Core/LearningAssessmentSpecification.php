@@ -18,8 +18,14 @@ final class LearningAssessmentSpecification extends Entity {
         public readonly ?array $mode = null,
     ) {
         parent::__construct($id);
+        if ($dcType !== null) {
+            ConceptAssertions::assertScheme($dcType, ElmVocabularySchemes::ASSESSMENT, 'dcType');
+        }
         if ($language !== null) {
             ConceptAssertions::assertSchemes($language, ElmVocabularySchemes::LANGUAGE, 'language');
+        }
+        if ($mode !== null) {
+            ConceptAssertions::assertSchemes($mode, ElmVocabularySchemes::LEARNING_ASSESSMENT, 'mode');
         }
     }
 

@@ -9,6 +9,7 @@ use IsyThl\EuropeanLearningModel\Edc\LearningAchievement;
 use IsyThl\EuropeanLearningModel\Exception\InvalidCredentialException;
 
 final class LearningActivity extends Claim {
+
     public function __construct(
         string $id,
         public readonly LocalizedString $title,
@@ -34,7 +35,7 @@ final class LearningActivity extends Claim {
         public readonly ?array $isPartOf = null,
         /** @var list<PeriodOfTime>|null */
         public readonly ?array $temporal = null,
-        /** @var list<Agent|Organisation>|null */
+        /** @var list<Agent|Organisation|Person>|null */
         public readonly ?array $directedBy = null,
         /** @var list<LearningAchievement>|null */
         public readonly ?array $influences = null,
@@ -116,7 +117,7 @@ final class LearningActivity extends Claim {
         }
         if ($this->directedBy !== null) {
             $data['directedBy'] = array_map(
-                static fn (Agent|Organisation $directedBy): array => $directedBy->toArray(),
+                static fn (Agent|Organisation|Person $directedBy): array => $directedBy->toArray(),
                 $this->directedBy,
             );
         }
@@ -135,16 +136,16 @@ final class LearningActivity extends Claim {
 
     /** @param array<string, mixed> $data */
     public static function fromArray(array $data): self {
-        if (!isset($data['type']) || $data['type'] !== 'LearningActivity') {
+        if (! isset($data['type']) || $data['type'] !== 'LearningActivity') {
             throw new InvalidCredentialException('Data is not a LearningActivity.');
         }
-        if (!isset($data['id'])) {
+        if (! isset($data['id'])) {
             throw new InvalidCredentialException('LearningActivity is missing id.');
         }
-        if (!isset($data['title'])) {
+        if (! isset($data['title'])) {
             throw new InvalidCredentialException('LearningActivity is missing title.');
         }
-        if (!isset($data['awardedBy'])) {
+        if (! isset($data['awardedBy'])) {
             throw new InvalidCredentialException('LearningActivity is missing awardedBy.');
         }
 
@@ -190,10 +191,12 @@ final class LearningActivity extends Claim {
                 $data['temporal']
             ) : null,
             isset($data['directedBy']) ? array_map(
-                static fn (array $directedBy): Agent|Organisation => (
-                    ($directedBy['type'] ?? null) === 'Agent' ? Agent::fromArray($directedBy) :
-                        Organisation::fromArray($directedBy)
-                ),
+                static fn (array $directedBy): Agent|Organisation|Person => match ($directedBy['type'] ?? null) {
+                    'Agent' => Agent::fromArray($directedBy),
+                    'Organisation' => Organisation::fromArray($directedBy),
+                    'Person' => Person::fromArray($directedBy),
+                    default => throw new InvalidCredentialException('A learning activity director must be an Agent, Organisation, or Person.'),
+                },
                 $data['directedBy']
             ) : null,
             isset($data['influences']) ? array_map(

@@ -21,7 +21,10 @@ final class IdentifierTest extends TestCase {
                     'id' => 'urn:epass:identifier:1',
                     'type' => 'Identifier',
                     'notation' => 'Res1818',
-                    'schemeAgency' => 'https://research-alliance.example',
+                    'schemeAgency' => [
+                        'en' => ['Research Alliance Registry'],
+                        'de' => ['Forschungsallianz Register'],
+                    ],
                     'schemeName' => 'Research Alliance ID',
                     'creator' => 'https://research-alliance.example',
                     'schemeVersion' => '1.0',

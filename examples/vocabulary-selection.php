@@ -19,13 +19,13 @@ $languageEnglish = new Concept(
     'http://publications.europa.eu/resource/authority/language/ENG',
     new LocalizedString(['en' => 'English']),
     $languageScheme,
-    'ENG',
+    'language',
 );
 $languageGerman = new Concept(
     'http://publications.europa.eu/resource/authority/language/DEU',
     new LocalizedString(['en' => 'German']),
     $languageScheme,
-    'DEU',
+    'language',
 );
 $languageVocabulary = new VocabularyScheme(
     ElmVocabularySchemes::LANGUAGE,
@@ -47,13 +47,11 @@ $activityWorkshop = new Concept(
     'http://example.test/activity/workshop',
     new LocalizedString(['en' => 'Workshop', 'de' => 'Workshop']),
     $activityScheme,
-    'workshop',
 );
 $activityLecture = new Concept(
     'http://example.test/activity/lecture',
     new LocalizedString(['en' => 'Lecture', 'de' => 'Vorlesung']),
     $activityScheme,
-    'lecture',
 );
 $activityTypeScheme = new VocabularyScheme(
     ElmVocabularySchemes::LEARNING_ACTIVITY,
@@ -78,7 +76,6 @@ $selectedAssessment = new Concept(
     'http://example.test/assessment/exam',
     new LocalizedString(['en' => 'Exam']),
     $assessmentScheme,
-    'exam',
 );
 
 $assessment = new LearningAssessmentSpecification(

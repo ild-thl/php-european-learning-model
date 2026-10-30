@@ -18,8 +18,7 @@ abstract class Claim extends Entity {
         return match ($data['type']) {
             'LearningAchievement' => LearningAchievement::fromArray($data),
             'LearningActivity' => LearningActivity::fromArray($data),
-            // TODO: Add LearningAssessment
-            // 'LearningAssessment' => LearningAssessment::fromArray($data),
+            'LearningAssessment' => LearningAssessment::fromArray($data),
             'LearningEntitlement' => LearningEntitlement::fromArray($data),
             default => throw new InvalidCredentialException(
                 sprintf('Claim type cannot be deserialized yet: %s.', $data['type']),

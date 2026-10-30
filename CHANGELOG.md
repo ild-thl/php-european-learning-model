@@ -2,6 +2,19 @@
 
 All notable package changes are recorded here.
 
+## [0.5.0] - 2026-10-30
+
+- Added Group, Phone, and RecognitionAgreement models and expanded ELM graph
+  relationships for people, organisations, contacts, and awarding processes.
+- Added an injectable Europass vocabulary provider with bounded retrieval via
+  PSR HTTP client and request-factory interfaces; applications retain control
+  of HTTP configuration and caching.
+- Corrected `Identifier.schemeAgency` and `LegalIdentifier.schemeAgency` to use
+  localized values, and aligned credential-profile parsing with the plural
+  `credentialProfiles` property.
+- Fixed `PeriodOfTime.endDate` deserialization and expanded serialization,
+  vocabulary, and validation regression coverage.
+
 ## [0.4.0] - 2026-10-21
 
 - Added the generic ELM Agent model and supported it in agent-valued properties.

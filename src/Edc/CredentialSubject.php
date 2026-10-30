@@ -7,6 +7,7 @@ namespace IsyThl\EuropeanLearningModel\Edc;
 use DateTimeImmutable;
 use IsyThl\EuropeanLearningModel\Core\Concept;
 use IsyThl\EuropeanLearningModel\Core\ContactPoint;
+use IsyThl\EuropeanLearningModel\Core\Group;
 use IsyThl\EuropeanLearningModel\Core\Identifier;
 use IsyThl\EuropeanLearningModel\Core\LegalIdentifier;
 use IsyThl\EuropeanLearningModel\Core\LocalizedString;
@@ -26,6 +27,7 @@ final class CredentialSubject extends Person {
      * @param  list<Concept>|null  $citizenshipCountry
      * @param  list<Credential>|null  $hasCredential
      * @param  list<Concept>|null  $hasFamilyRelationship
+        * @param  list<Group>|null  $groupMemberOf
      */
     public function __construct(
         string $id,
@@ -48,6 +50,7 @@ final class CredentialSubject extends Person {
         ?array $hasFamilyRelationship = null,
         ?int $order = null,
         ?DateTimeImmutable $modified = null,
+        ?array $groupMemberOf = null,
     ) {
         if ($this->hasClaim === [] || array_filter($this->hasClaim, static fn ($claim): bool => !$claim instanceof Claim) !== []) {
             throw new InvalidCredentialException('A credential subject requires at least one valid claim.');
@@ -72,6 +75,7 @@ final class CredentialSubject extends Person {
             hasFamilyRelationship: $hasFamilyRelationship,
             order: $order,
             modified: $modified,
+            groupMemberOf: $groupMemberOf,
         );
     }
 
@@ -124,6 +128,7 @@ final class CredentialSubject extends Person {
             isset($data['hasFamilyRelationship']) ? array_map(static fn (array $hasFamilyRelationship): Concept => Concept::fromArray($hasFamilyRelationship), $data['hasFamilyRelationship']) : null,
             isset($data['order']) ? $data['order'] : null,
             isset($data['modified']) ? new DateTimeImmutable($data['modified']) : null,
+            isset($data['groupMemberOf']) ? array_map(static fn (array $group): Group => Group::fromArray($group), $data['groupMemberOf']) : null,
         );
     }
 }

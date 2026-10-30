@@ -70,7 +70,7 @@ $english = new Concept(
 	'http://publications.europa.eu/resource/authority/language/ENG',
 	new LocalizedString(['en' => 'English']),
 	new ConceptScheme(ElmVocabularySchemes::LANGUAGE),
-	'ENG',
+	'language',
 );
 
 $subject = new CredentialSubject(
@@ -125,6 +125,13 @@ enable it. `Credential::toJson()` performs structural checks only and does not
 claim full SHACL conformance. The package does not currently ship a concrete
 SHACL execution engine.
 
+The EDC generic profile targets every `Person` and requires at least one
+`hasClaim`, including people who are not the credential subject. The package
+can represent a person without claims, for example as a learning activity
+director, but that person will fail validation against the unmodified profile.
+Using an `Agent` instead avoids that constraint but does not identify the agent
+as a person. The package does not add claims or modify the official shapes.
+
 Profile resources are bundled under `resources/profile/` and are loaded by
 explicit local resource boundaries. Constructors, validators, and serializers
 do not retrieve profiles or vocabularies from the network.
@@ -141,9 +148,14 @@ For small, trusted vocabularies, use `InMemoryVocabularyProvider` and a
 `VocabularyResourceFetcher`. For large schemes, use the bounded search
 providers under `Vocabulary`, including the ESCO search provider.
 
-Vocabulary access is explicit and injectable. The package does not own HTTP
-credentials, endpoints, caching policy, or live retrieval from constructors.
-See the working examples:
+`EuropassVocabularyProvider` loads SNB vocabularies from the EU publications
+authority using an injected PSR-18 client and PSR-17 request factory. Configure
+the client with finite connection and request timeouts, streaming response
+bodies, and redirects disabled. The provider limits response sizes, enrichment
+requests, and the time budget for each scheme load. Applications own caching
+and HTTP client configuration; construction does not access the network.
+
+Vocabulary access is explicit and injectable. See the working examples:
 
 - `examples/vocabulary-selection.php`
 - `examples/vocabulary-providers.php`

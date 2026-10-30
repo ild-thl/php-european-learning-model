@@ -6,6 +6,7 @@ namespace IsyThl\EuropeanLearningModel\Core;
 
 use DateTimeImmutable;
 use IsyThl\EuropeanLearningModel\Edc\Credential;
+use IsyThl\EuropeanLearningModel\Edc\CredentialSubject;
 use IsyThl\EuropeanLearningModel\Exception\InvalidCredentialException;
 
 /**
@@ -32,7 +33,6 @@ class Person extends Entity {
         public readonly ?Location $location = null,
         /** @var list<ContactPoint>|null */
         public readonly ?array $contactPoint = null,
-        // TODO: groupMemberOf Group
         /** @var list<Organisation>|null */
         public readonly ?array $memberOf = null,
         /** @var list<Concept>|null */
@@ -43,6 +43,8 @@ class Person extends Entity {
         public readonly ?array $hasFamilyRelationship = null,
         public readonly ?int $order = null,
         public readonly ?DateTimeImmutable $modified = null,
+        /** @var list<Group>|null */
+        public readonly ?array $groupMemberOf = null,
     ) {
         parent::__construct($id);
 
@@ -121,6 +123,9 @@ class Person extends Entity {
             if ($this->modified !== null) {
                 $data['modified'] = DateTimeFormatter::format($this->modified);
             }
+            if ($this->groupMemberOf !== null) {
+                $data['groupMemberOf'] = array_map(static fn (Group $group): array => $group->toArray(), $this->groupMemberOf);
+            }
 
             return $data;
         } finally {
@@ -132,6 +137,9 @@ class Person extends Entity {
     public static function fromArray(array $data): self {
         if (!isset($data['type']) || $data['type'] !== 'Person') {
             throw new InvalidCredentialException('Data is not an Person.');
+        }
+        if (array_key_exists('hasClaim', $data)) {
+            return CredentialSubject::fromArray($data);
         }
 
         return new self(
@@ -154,6 +162,7 @@ class Person extends Entity {
             isset($data['hasFamilyRelationship']) ? array_map(static fn (array $hasFamilyRelationship): Concept => Concept::fromArray($hasFamilyRelationship), $data['hasFamilyRelationship']) : null,
             isset($data['order']) ? $data['order'] : null,
             isset($data['modified']) ? new DateTimeImmutable($data['modified']) : null,
+            isset($data['groupMemberOf']) ? array_map(static fn (array $group): Group => Group::fromArray($group), $data['groupMemberOf']) : null,
         );
     }
 }

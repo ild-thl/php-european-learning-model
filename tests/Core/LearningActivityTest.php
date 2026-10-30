@@ -54,7 +54,28 @@ final class LearningActivityTest extends TestCase {
                             'schemeName' => 'Learning Activity ID',
                         ],
                     ],
-                    // TODO: learningOpportunity
+                    'learningOpportunity' => [
+                        'id' => 'urn:epass:opportunity:activity',
+                        'type' => 'LearningOpportunity',
+                        'title' => ['en' => ['EDC building training course']],
+                        'providedBy' => [[
+                            'id' => 'urn:epass:organisation:opportunity-provider',
+                            'type' => 'Organisation',
+                            'legalName' => ['en' => ['Learning Provider']],
+                            'location' => [[
+                                'id' => 'urn:epass:location:opportunity-provider',
+                                'type' => 'Location',
+                                'address' => [[
+                                    'id' => 'urn:epass:address:opportunity-provider',
+                                    'type' => 'Address',
+                                    'countryCode' => [
+                                        'id' => 'http://publications.europa.eu/resource/authority/country/IRL',
+                                        'type' => 'Concept',
+                                    ],
+                                ]],
+                            ]],
+                        ]],
+                    ],
                     'workload' => 'PT4H',
                     'specifiedBy' => [
                         'id' => 'urn:epass:learningActivitySpec:1',
@@ -161,6 +182,21 @@ final class LearningActivityTest extends TestCase {
                         'startDate' => '2025-03-01T12:00:00Z',
                     ]],
                     'directedBy' => [
+                        [
+                            'id' => 'urn:epass:person:instructor',
+                            'type' => 'Person',
+                            'fullName' => ['en' => ['Instructor']],
+                        ],
+                        [
+                            'id' => 'urn:epass:person:instructor-with-claim',
+                            'type' => 'Person',
+                            'hasClaim' => [[
+                                'id' => 'urn:epass:activity:instructor',
+                                'type' => 'LearningActivity',
+                                'title' => ['en' => ['Teaching']],
+                                'awardedBy' => ['id' => 'urn:epass:awardingProcess:instructor', 'type' => 'AwardingProcess'],
+                            ]],
+                        ],
                         [
                             'id' => 'urn:epass:agent:1',
                             'type' => 'Agent',
@@ -298,6 +334,16 @@ final class LearningActivityTest extends TestCase {
                     'title' => [
                         'en' => ['EDC building training course'],
                     ],
+                ],
+                InvalidCredentialException::class,
+            ],
+            'unsupported director type' => [
+                [
+                    'id' => 'urn:epass:activity:1',
+                    'type' => 'LearningActivity',
+                    'title' => ['en' => ['Training']],
+                    'awardedBy' => ['id' => 'urn:epass:awardingProcess:1', 'type' => 'AwardingProcess'],
+                    'directedBy' => [['id' => 'urn:epass:director:1', 'type' => 'Unknown']],
                 ],
                 InvalidCredentialException::class,
             ],

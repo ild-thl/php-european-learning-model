@@ -26,6 +26,11 @@ final class AgentTest extends TestCase {
                     'notation' => 'Instructor profile',
                 ]],
                 'altLabel' => [['en' => ['Amazing Grace']]],
+                'groupMemberOf' => [[
+                    'id' => 'urn:epass:group:agent',
+                    'type' => 'Group',
+                    'prefLabel' => ['en' => ['Engineering team']],
+                ]],
             ]],
             'minimal' => [[
                 'id' => 'urn:epass:agent:2',

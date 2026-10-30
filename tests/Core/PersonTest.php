@@ -6,6 +6,7 @@ namespace IsyThl\EuropeanLearningModel\Tests\Core;
 
 use IsyThl\EuropeanLearningModel\Core\Person;
 use IsyThl\EuropeanLearningModel\Exception\InvalidCredentialException;
+use IsyThl\EuropeanLearningModel\Tests\Support\CredentialFixtures;
 use IsyThl\EuropeanLearningModel\Tests\Support\SerializationAssertions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -118,6 +119,27 @@ final class PersonTest extends TestCase {
                             'id' => 'mailto:ana.andromeda@email.com',
                             'type' => 'Mailbox',
                         ]],
+                        'description' => ['en' => ['Contact the instructor']],
+                        'additionalNote' => [[
+                            'id' => 'urn:epass:note:contact',
+                            'type' => 'Note',
+                            'noteLiteral' => ['en' => ['Weekdays']],
+                        ]],
+                        'phone' => [[
+                            'id' => 'urn:epass:phone:1',
+                            'type' => 'Phone',
+                            'countryDialing' => '+49',
+                            'areaDialing' => '30',
+                            'phoneNumber' => '+493012345',
+                            'dialNumber' => '12345',
+                            'order' => 1,
+                        ]],
+                        'contactForm' => [[
+                            'id' => 'urn:epass:form:1',
+                            'type' => 'WebResource',
+                            'contentUrl' => 'https://example.com/contact',
+                        ]],
+                        'order' => 1,
                     ]],
                     'memberOf' => [[
                         'id' => 'urn:epass:organisation:1',
@@ -146,13 +168,18 @@ final class PersonTest extends TestCase {
                         'prefLabel' => ['en' => ['Italy']],
                         'notation' => 'country',
                     ]],
-                    // TODO: hasCredntial
+                    'hasCredential' => [CredentialFixtures::validCredential()],
                     'hasFamilyRelationship' => [[
                         'id' => 'http://data.europa.eu/snb/family-relationship/c_2eae4440',
                         'type' => 'Concept',
                     ]],
                     'order' => 1,
                     'modified' => '2024-06-01T12:00:00Z',
+                    'groupMemberOf' => [[
+                        'id' => 'urn:epass:group:person',
+                        'type' => 'Group',
+                        'prefLabel' => ['en' => ['Review panel']],
+                    ]],
                 ],
             ],
             'minimal' => [
@@ -169,6 +196,22 @@ final class PersonTest extends TestCase {
         return [
             'missing type' => [
                 ['id' => 'urn:epass:person:1'],
+                InvalidCredentialException::class,
+            ],
+            'empty claims' => [
+                ['id' => 'urn:epass:person:1', 'type' => 'Person', 'hasClaim' => []],
+                InvalidCredentialException::class,
+            ],
+            'invalid phone type' => [
+                [
+                    'id' => 'urn:epass:person:1',
+                    'type' => 'Person',
+                    'contactPoint' => [[
+                        'id' => 'urn:epass:contactPoint:1',
+                        'type' => 'ContactPoint',
+                        'phone' => [['id' => 'urn:epass:phone:1', 'type' => 'Unknown']],
+                    ]],
+                ],
                 InvalidCredentialException::class,
             ],
         ];

@@ -55,7 +55,7 @@ class PeriodOfTime extends Entity {
             $data['id'],
             isset($data['prefLabel']) ? LocalizedString::fromArray($data['prefLabel']) : null,
             isset($data['startDate']) ? new DateTimeImmutable($data['startDate']) : null,
-            isset($data['prefLabel']) ? new DateTimeImmutable($data['prefLabel']) : null,
+            isset($data['endDate']) ? new DateTimeImmutable($data['endDate']) : null,
         );
     }
 }

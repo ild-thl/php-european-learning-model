@@ -78,7 +78,7 @@ class LearningAchievementSpecification extends Entity {
             ConceptAssertions::assertSchemes($targetGroup, ElmVocabularySchemes::TARGET_GROUP, 'targetGroup');
         }
         if ($mode !== null) {
-            ConceptAssertions::assertSchemes($mode, ElmVocabularySchemes::ASSESSMENT, 'mode');
+            ConceptAssertions::assertSchemes($mode, ElmVocabularySchemes::LEARNING_ASSESSMENT, 'mode');
         }
         if ($iscedfCode !== null) {
             ConceptAssertions::assertSchemes($iscedfCode, ElmVocabularySchemes::ISCED_F, 'ISCEDFCode');

@@ -2,6 +2,10 @@
 
 All notable package changes are recorded here.
 
+## [0.5.1] - 2026-11-30
+
+- Fixed assertion scheme for `LearningAchievementSpecification.mode` to use `LEARNING_ASSESSMENT` vocabulary scheme.
+
 ## [0.5.0] - 2026-10-30
 
 - Added Group, Phone, and RecognitionAgreement models and expanded ELM graph

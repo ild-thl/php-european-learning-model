@@ -2,6 +2,10 @@
 
 All notable package changes are recorded here.
 
+## [0.5.3] - 2026-12-15
+
+- Removed the DCF-only scheme assertion from `LearningOutcome.relatedSkill`, so any concept can be listed there.
+
 ## [0.5.2] - 2026-12-01
 
 - Fixed assertion scheme for `LearningActivitySpecification.mode` to use `LEARNING_ASSESSMENT` vocabulary scheme.

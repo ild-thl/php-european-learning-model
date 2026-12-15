@@ -20,13 +20,6 @@ final class LearningOutcome extends Entity {
         public readonly ?Concept $reusabilityLevel = null,
     ) {
         parent::__construct($id);
-        if (isset($relatedSkill)) {
-            ConceptAssertions::assertSchemes(
-                $relatedSkill,
-                ElmVocabularySchemes::DCF_SKILLS,
-                'relatedSkill',
-            );
-        }
         if (isset($relatedEscosSkill)) {
             ConceptAssertions::assertSchemes(
                 $relatedEscosSkill,
